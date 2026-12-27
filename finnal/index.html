@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warung Madura 3D — Tugas 3 Komputer Grafik</title>
+
+  <style>
+    /* ===== Reset dasar ===== */
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #111018;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    canvas { display: block; }
+
+    /* ===== Panel kontrol (kiri atas) ===== */
+    #panel {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      width: 270px;
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      background: rgba(20, 27, 24, .88);
+      color: #fff;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 190, 90, .35);
+      border-radius: 14px;
+      box-shadow: 0 12px 35px rgba(0,0,0,.32);
+      backdrop-filter: blur(10px);
+      font-size: 13px;
+      z-index: 10;
+    }
+    #panel h2 { margin: 0 30px 2px 0; font-size: 19px; color: #f5b041; }
+    #btnHidePanel {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      flex: none;
+      font-size: 18px;
+      line-height: 1;
+      border-radius: 50%;
+    }
+    #btnShowPanel {
+      display: none;
+      position: fixed;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      flex: none;
+      border-radius: 50%;
+      font-size: 25px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.35);
+    }
+    #btnShowPanel.visible { display: block; }
+    #panel.hidden { display: none; }
+    #panel .sub { margin: 0 0 6px; font-size: 11px; color: #bbb; }
+    #panel h3 {
+      margin: 14px 0 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #ccc;
+      border-bottom: 1px solid rgba(255, 255, 255, .2);
+      padding-bottom: 4px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+    label span { color: #f5b041; font-weight: 600; }
+
+    input[type=range] { width: 100%; accent-color: #e67e22; cursor: pointer; }
+    select {
+      width: 100%;
+      padding: 6px;
+      border-radius: 6px;
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    input[type=color] {
+      width: 100%;
+      height: 30px;
+      border: none;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    /* ===== Tombol (oranye) ===== */
+    .row { display: flex; gap: 6px; margin-top: 6px; }
+    button {
+      flex: 1;
+      background: #e67e22;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    button:hover { background: #d35400; }
+    #btnMode { width: 100%; margin-top: 8px; padding: 10px; font-size: 13px; }
+
+    .hint { font-size: 11px; color: #aaa; margin-top: 12px; line-height: 1.5; }
+
+    /* ===== Layar kecil (HP) ===== */
+    @media (max-width: 600px) {
+      #panel { width: calc(100% - 24px); max-height: 52vh; }
+    }
+  </style>
+</head>
+<body>
+<audio autoplay muted loop>
+  <source src="song/citampy-song.mp3.mpeg" type="audio/mpeg">
+</audio>
+
+  <!-- ================= PANEL KONTROL ================= -->
+  <div id="panel">
+    <button id="btnHidePanel" type="button" aria-label="Sembunyikan panel" title="Sembunyikan panel">×</button>
+    <h2>🏪 WARUNG MADURA</h2>
+    <p class="sub">Buka 24 Jam • Tugas 3 Komputer Grafik</p>
+
+    <!-- Transformasi objek -->
+    <h3>Transformasi Objek</h3>
+    <select id="selObjek">
+      <option value="rak">Rak Belakang Kelontong</option>
+      <option value="rakSampingKiri">Rak Minuman Kiri</option>
+      <option value="rakSampingKanan">Rak Samping Kanan</option>
+      <option value="gondola">Rak Gondola Tengah</option>
+      <option value="kulkas">Kulkas Dalam</option>
+      <option value="kulkasDepan">Kulkas Depan</option>
+      <option value="meja">Meja Kasir</option>
+      <option value="kursi1">Kursi Pelanggan 1</option>
+      <option value="kursi2">Kursi Pelanggan 2</option>
+      <option value="bangku">Bangku Panjang</option>
+      
+      <option value="lampu">Lampu Gantung 1</option>
+      <option value="lampu2">Lampu Gantung 2</option>
+      
+      
+      <option value="etalase">Etalase Makanan</option>
+      <option value="mejaMakan">Meja Pelanggan</option>
+      
+      
+      
+      <option value="galon1">Galon 1</option>
+      <option value="galon2">Galon 2</option>
+      <option value="tabungGas1">Tabung Gas 1</option>
+      <option value="tabungGas2">Tabung Gas 2</option>
+      <option value="pomMini">Pom Mini</option>
+      <option value="telur">Rak Telur</option>
+      <option value="keranjang">Keranjang Barang</option>
+      <option value="pot">Pot Tanaman</option>
+      
+      <option value="rakJajananKiri">Rak Jajanan Depan Kiri</option>
+      <option value="rakJajananKanan">Rak Jajanan Depan Kanan</option>
+      <option value="gantunganJajanan">Gantungan Jajanan &amp; Sachet</option>
+    </select>
+
+    <label>Posisi X <span id="vpx">0</span></label>
+    <input type="range" id="px" min="-7" max="7" step="0.1" value="0">
+
+    <label>Posisi Z <span id="vpz">0</span></label>
+    <input type="range" id="pz" min="-9" max="9" step="0.1" value="0">
+
+    <label>Rotasi Y (°) <span id="vry">0</span></label>
+    <input type="range" id="ry" min="0" max="360" step="1" value="0">
+
+    <label>Skala <span id="vsc">1</span></label>
+    <input type="range" id="sc" min="0.5" max="2" step="0.1" value="1">
+
+    <!-- Pencahayaan -->
+    <h3>Pencahayaan</h3>
+    <label>Intensitas Cahaya <span id="vin">1.3</span></label>
+    <input type="range" id="intensitas" min="0" max="2.5" step="0.1" value="1.3">
+
+    <label>Warna Cahaya</label>
+    <input type="color" id="warnaCahaya" value="#ffd49a">
+
+    <button id="btnMode">🌙 Mode Malam</button>
+
+    <!-- Kamera -->
+    <h3>Sudut Pandang Kamera</h3>
+    <div class="row">
+      <button id="btnDepan">Tampak Depan</button>
+      <button id="btnAtas">Tampak Atas</button>
+      <button id="btnReset">Reset</button>
+    </div>
+
+    <div class="hint">
+      🖱️ Drag kiri: putar kamera • Scroll: zoom • Drag kanan: geser<br>
+      👆 Klik benda di adegan untuk memilihnya
+    </div>
+  </div>
+  <button id="btnShowPanel" type="button" aria-label="Tampilkan panel" title="Tampilkan panel">👁</button>
+
+  <!-- ================= LIBRARY THREE.JS (CDN jsDelivr) =================
+       Memakai r147 karena ini versi TERAKHIR yang masih punya build global
+       (build/three.min.js) dan examples/js/controls/OrbitControls.js.
+       Mulai r148 file examples/js dihapus, dan mulai r160 build global juga
+       dihapus, sehingga 0.160.0 hanya bisa dipakai dengan import/module. -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- ================= SCRIPT UTAMA ================= -->
+  <script src="js/scene.js"></script>
+  <script src="js/lighting.js"></script>
+  <script src="js/building.js"></script>
+  <script src="js/furniture.js"></script>
+  <script src="js/texture.js"></script>
+  <script src="js/camera-controls.js"></script>
+  <script src="js/transforms.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
